@@ -1,0 +1,261 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Geist";
+  src: url("../src/assets/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist";
+  src: url("../src/assets/fonts/Geist-Variable-Italic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Dynalight";
+  src: url("../src/assets/fonts/Dynalight-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "Krylon";
+  src: url("../src/assets/fonts/Krylon-Regular.woff2") format("woff2");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "DMSerifDisplay";
+  src: url("../src/assets/fonts/DMSerifDisplay-Regular.ttf") format("truetype");
+  font-weight: normal;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: "DMSerifDisplay";
+  src: url("../src/assets/fonts/DMSerifDisplay-Italic.ttf") format("truetype");
+  font-weight: normal;
+  font-style: italic;
+}
+
+@theme {
+  --font-family-dynalight: "Geist", sans-serif;
+  --font-family-krylon: "Geist", sans-serif;
+  --font-family-dm-serif: "Geist", sans-serif;
+  --color-primary: #e91e63;
+}
+
+/* Font utility classes */
+@layer utilities {
+  .font-dynalight,
+  .font-krylon,
+  .font-dm-serif {
+    font-family: "Geist", sans-serif;
+  }
+
+  .text-primary {
+    color: #e91e63;
+  }
+
+  .bg-primary {
+    background-color: #e91e63;
+  }
+
+  .border-primary {
+    border-color: #e91e63;
+  }
+}
+
+html {
+  font-family: "Geist", sans-serif;
+}
+
+body {
+  cursor: none !important;
+  font-family: "Geist", sans-serif;
+  width: 100%;
+  height: 100%;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+* {
+  cursor: none !important;
+}
+/* styles.css or global.css */
+/* button, a, [role="button"], input, * {
+  cursor: none !important;
+} */
+@keyframes float-scale {
+  0%,
+  100% {
+    transform: translateY(0) scale(0.8);
+  }
+  50% {
+    transform: translateY(-20px) scale(1.1);
+  }
+}
+
+.animate-float-scale {
+  animation: float-scale 4s ease-in-out infinite;
+}
+
+/*
+ * Exact PredGame BrandButton chrome:
+ * soft corners + top inset highlight + tinted drop shadow
+ * (see predex/components/ui/brand-button.tsx), tinted to #FF5900.
+ */
+.booth-btn {
+  display: inline-flex;
+  flex-shrink: 0;
+  width: max-content;
+  min-height: 45px;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 16px;
+  background-color: #ff5900;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 500;
+  /* letter-spacing: -0.02em; */
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  text-transform: none;
+  transition: background-color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
+  /* Same recipe as predex brandVariantClass.default, orange-tinted */
+  box-shadow:
+    inset 0 3px 0 0 rgba(255, 255, 255, 0.28),
+    0 2px 4px 0 rgba(255, 89, 0, 0.28);
+}
+
+.booth-btn:hover {
+  background-color: #e04d00;
+}
+
+.booth-btn:active {
+  transform: translateY(1px);
+  box-shadow:
+    inset 0 2px 0 0 rgba(255, 255, 255, 0.16),
+    0 1px 2px 0 rgba(255, 89, 0, 0.22);
+}
+
+.booth-btn:disabled,
+.booth-btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+/* Large kiosk CTAs — same chrome, scaled bevel so it stays visible */
+.booth-btn-lg {
+  min-height: 72px;
+  padding: 16px 32px;
+  border-radius: 12px;
+  font-size: 2.25rem;
+  font-weight: 600;
+  /* letter-spacing: -0.02em; */
+  text-transform: uppercase;
+  box-shadow:
+    inset 0 6px 0 0 rgba(255, 255, 255, 0.28),
+    0 4px 12px 0 rgba(255, 89, 0, 0.32);
+}
+
+.booth-btn-lg:active {
+  box-shadow:
+    inset 0 4px 0 0 rgba(255, 255, 255, 0.22),
+    0 2px 6px 0 rgba(255, 89, 0, 0.26);
+}
+
+.booth-btn-icon {
+  width: 5rem;
+  height: 5rem;
+  min-height: 5rem;
+  padding: 0;
+  border-radius: 12px;
+  box-shadow:
+    inset 0 4px 0 0 rgba(255, 255, 255, 0.28),
+    0 4px 12px 0 rgba(255, 89, 0, 0.32);
+}
+
+.booth-btn-icon:active {
+  box-shadow:
+    inset 0 3px 0 0 rgba(255, 255, 255, 0.22),
+    0 2px 6px 0 rgba(255, 89, 0, 0.26);
+}
+
+@media (min-width: 768px) {
+  .booth-btn-icon {
+    width: 6rem;
+    height: 6rem;
+    min-height: 6rem;
+  }
+
+  .booth-btn-icon svg {
+    width: 3rem;
+    height: 3rem;
+  }
+}
+
+.booth-btn-icon svg {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.booth-btn-sm {
+  min-height: 45px;
+  padding: 0 16px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  text-transform: none;
+  border-radius: 10px;
+}
+
+@keyframes shine {
+  0% {
+    left: -100%;
+  }
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes text-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+/* Hide scrollbar on all Chromium versions including Raspberry Pi */
+.hide-scrollbar {
+  scrollbar-width: none; /* Firefox */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  width: 0 !important; /* Chrome / Chromium / Safari */
+  height: 0 !important;
+}
+
+.hide-scrollbar::-webkit-scrollbar-thumb {
+  background: transparent !important;
+}
+
+.hide-scrollbar::-webkit-scrollbar-track {
+  background: transparent !important;
+}
