@@ -30,8 +30,13 @@ if (!$id || !preg_match('/^[a-f0-9]{16}$/i', $id)) {
     exit();
 }
 
-// Load link map
-$linkMapFile = __DIR__ . '/link-map.json';
+// Load link map from the app folder (public_html/fourshot on Hostinger)
+$docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+$appDir = $docRoot . '/fourshot';
+if (!is_dir($appDir)) {
+    $appDir = rtrim(str_replace('\\', '/', __DIR__), '/');
+}
+$linkMapFile = $appDir . '/link-map.json';
 if (!file_exists($linkMapFile)) {
     http_response_code(404);
     header('Content-Type: application/json');
@@ -47,9 +52,20 @@ if (!isset($linkMap[$id])) {
     exit();
 }
 
-$imagePath = __DIR__ . $linkMap[$id]['path'];
+$relativePath = $linkMap[$id]['path'];
+$candidates = [
+    $appDir . $relativePath,
+    __DIR__ . $relativePath,
+];
+$imagePath = null;
+foreach ($candidates as $candidate) {
+    if (is_file($candidate)) {
+        $imagePath = $candidate;
+        break;
+    }
+}
 
-if (!file_exists($imagePath)) {
+if ($imagePath === null) {
     http_response_code(404);
     header('Content-Type: application/json');
     echo json_encode(['error' => 'Image file not found']);

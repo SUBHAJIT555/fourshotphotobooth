@@ -1,7 +1,7 @@
 <?php
 /**
  * Image Upload Endpoint
- * Accepts base64 image data and saves it to public/uploads/
+ * Accepts base64 image data and saves it to public_html/fourshot/uploads/
  * Returns a short URL for QR code generation
  */
 
@@ -128,10 +128,25 @@ $ext = 'jpg';
 
 
 // ---------- SAVE IMAGE TO DISK ----------
+// Hostinger: the site is public_html/fourshot, so files must land there
+// even when this script is executed from another folder.
 
 $year = date('Y');
 $month = date('m');
-$uploadDir = __DIR__ . "/uploads/{$year}/{$month}/";
+$webBase = '/fourshot';
+$relativeDir = "/uploads/{$year}/{$month}";
+$docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
+$appDir = $docRoot . $webBase;
+if (!is_dir($appDir)) {
+    $appDir = rtrim(str_replace('\\', '/', __DIR__), '/');
+    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+    $scriptDir = rtrim($scriptDir, '/');
+    if ($scriptDir === '.' || $scriptDir === '\\') {
+        $scriptDir = '';
+    }
+    $webBase = $scriptDir;
+}
+$uploadDir = $appDir . $relativeDir . '/';
 
 debug_log("Upload dir: {$uploadDir}");
 
@@ -154,18 +169,13 @@ if (file_put_contents($filePath, $decoded) === false) {
 @chmod($filePath, 0644);
 
 
-// ---------- GENERATE URLS (works at domain root or a subfolder) ----------
+// ---------- GENERATE URLS (public_html/fourshot/...) ----------
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (isset($_SERVER['SERVER_PORT']) && (string) $_SERVER['SERVER_PORT'] === '443')
     || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
 $scheme = $https ? 'https://' : 'http://';
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-$scriptDir = rtrim($scriptDir, '/');
-if ($scriptDir === '.' || $scriptDir === '\\') {
-    $scriptDir = '';
-}
-$publicBase = $scheme . $host . $scriptDir;
+$publicBase = $scheme . $host . $webBase;
 
 $fullUrl = "{$publicBase}/uploads/{$year}/{$month}/{$filename}";
 $shortUrl = "{$publicBase}/i/{$uniqueId}";
@@ -175,7 +185,7 @@ debug_log("Short URL: {$shortUrl}");
 
 
 // ---------- SAVE SHORT LINK MAP ----------
-$linkMapFile = __DIR__ . '/link-map.json';
+$linkMapFile = $appDir . '/link-map.json';
 $linkMap = [];
 
 if (file_exists($linkMapFile)) {
