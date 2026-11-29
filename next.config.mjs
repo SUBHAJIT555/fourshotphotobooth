@@ -3,17 +3,26 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+const basePath = "/fourshot";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Static HTML for Hostinger folder: https://codegamebds.com/fourshot/
+  output: "export",
+  trailingSlash: true,
+  basePath,
+  assetPrefix: basePath,
+  env: {
+    NEXT_PUBLIC_BASE_PATH: basePath,
+  },
   reactStrictMode: true,
-  // Avoid picking parent lockfiles as the workspace root
   outputFileTracingRoot: path.join(__dirname),
   eslint: {
     ignoreDuringBuilds: true,
   },
-  // Keep asset imports as URL strings (Vite-compatible) for existing <img src={...}> usage
   images: {
     disableStaticImages: true,
+    unoptimized: true,
   },
   webpack(config) {
     config.module.rules.push({
@@ -21,22 +30,6 @@ const nextConfig = {
       type: "asset/resource",
     });
     return config;
-  },
-  async rewrites() {
-    return [
-      {
-        source: "/upload-image.php",
-        destination: "http://localhost/photo-booth/upload-image.php",
-      },
-      {
-        source: "/i.php",
-        destination: "http://localhost/photo-booth/i.php",
-      },
-      {
-        source: "/uploads/:path*",
-        destination: "http://localhost/photo-booth/uploads/:path*",
-      },
-    ];
   },
 };
 

@@ -21,11 +21,12 @@ export const uploadImage = async (
   base64Image: string
 ): Promise<UploadImageResult> => {
   const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
+  const appBase = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
 
   const baseUrl = apiUrl.replace(/\/+$/, "");
   const uploadUrl = baseUrl
     ? `${baseUrl}/upload-image.php`
-    : "/upload-image.php";
+    : `${appBase}/upload-image.php`;
 
   try {
     const response = await fetch(uploadUrl, {

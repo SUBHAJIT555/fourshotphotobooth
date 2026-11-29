@@ -7,6 +7,7 @@ import Logo from "../component/Logo";
 import { removeData, saveData } from "../utils/localStorageDB";
 import BoothButton from "../component/BoothButton";
 import ShotReadyPopup from "../component/ShotReadyPopup";
+import BoothScene from "../component/BoothScene";
 import { composeFourShotCollage } from "../utils/composeFourShotCollage";
 
 const TOTAL_SHOTS = 4;
@@ -340,37 +341,8 @@ function Capture() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-evenly overflow-hidden bg-white">
-      <div
-        className="pointer-events-none absolute inset-0 z-[1]"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, #FF5900 1px, transparent 1px),
-            linear-gradient(to bottom, #FF5900 1px, transparent 1px)
-          `,
-          backgroundSize: "10px 10px",
-          opacity: 0.3,
-          maskImage: `
-            repeating-linear-gradient(to right, black 0px, black 3px, transparent 3px, transparent 8px),
-            repeating-linear-gradient(to bottom, black 0px, black 3px, transparent 3px, transparent 8px),
-            radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%)
-          `,
-          WebkitMaskImage: `
-            repeating-linear-gradient(to right, black 0px, black 3px, transparent 3px, transparent 8px),
-            repeating-linear-gradient(to bottom, black 0px, black 3px, transparent 3px, transparent 8px),
-            radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%)
-          `,
-          maskComposite: "intersect",
-          WebkitMaskComposite: "source-in",
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 z-0"
-        style={{
-          backgroundImage:
-            "radial-gradient(125% 125% at 50% 90%, #ffffff 40%, #FF5900 100%)",
-        }}
-      />
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-evenly overflow-hidden">
+      <BoothScene />
 
       <div className="relative z-[2] flex w-full flex-1 flex-col items-center justify-evenly px-4 py-4 text-white">
         <Logo />
@@ -380,7 +352,7 @@ function Capture() {
         <div className={showCamera ? "contents" : "hidden"}>
           <div className="flex w-full flex-col items-center">
             <div
-              className="relative flex items-center justify-center overflow-hidden rounded-3xl ring-1 ring-offset-8 ring-neutral-300"
+              className="relative flex items-center justify-center overflow-hidden rounded-3xl ring-1 ring-[#ffd2b0] ring-offset-8 ring-offset-[#fff1e4]"
               style={{
                 aspectRatio: "2/3",
                 width: "min(70vw, 420px)",
@@ -399,25 +371,16 @@ function Capture() {
 
               <AnimatePresence>
                 {phase === "countdown" && countdown !== null && countdown > 0 && (
-                  <motion.div
-                    key="cd-wrap"
-                    className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.35, ease: EASE }}
+                  <motion.p
+                    key={countdown}
+                    className="pointer-events-none absolute bottom-2 right-4 z-20 text-[7.5rem] font-bold leading-none text-[#FF5900] drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
+                    initial={{ opacity: 0, scale: 0.72 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={{ opacity: 0, scale: 1.12 }}
+                    transition={{ duration: 0.4, ease: EASE }}
                   >
-                    <motion.p
-                      key={countdown}
-                      className="text-[7.5rem] font-bold leading-none text-[#FF5900] drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
-                      initial={{ opacity: 0, scale: 0.72 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      exit={{ opacity: 0, scale: 1.12 }}
-                      transition={{ duration: 0.4, ease: EASE }}
-                    >
-                      {countdown}
-                    </motion.p>
-                  </motion.div>
+                    {countdown}
+                  </motion.p>
                 )}
               </AnimatePresence>
             </div>

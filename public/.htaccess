@@ -1,11 +1,23 @@
+DirectoryIndex index.html
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  RewriteBase /fourshot/
 
-  # Don't rewrite requests for files or directories
+  # Short QR links: /fourshot/i/{16-hex-id} → i.php
+  RewriteRule ^i/([a-fA-F0-9]{16})/?$ i.php?id=$1 [L,QSA]
+
   RewriteCond %{REQUEST_FILENAME} -f [OR]
   RewriteCond %{REQUEST_FILENAME} -d
   RewriteRule ^ - [L]
 
-  # Rewrite everything else to index.html
+  RewriteCond %{REQUEST_URI} !/$
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^(.*)$ $1.html [L]
+
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
   RewriteRule ^ index.html [L]
 </IfModule>
+
+ErrorDocument 404 /fourshot/404.html

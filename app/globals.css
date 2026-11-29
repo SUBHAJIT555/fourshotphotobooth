@@ -259,3 +259,25 @@ body {
 .hide-scrollbar::-webkit-scrollbar-track {
   background: transparent !important;
 }
+
+/* Orange Beach stand — warm wash, scalloped awning, a few balls. Layout-neutral. */
+.booth-scene {
+  background: linear-gradient(180deg, #fff8f1 0%, #fff1e4 55%, #ffe4cc 100%);
+}
+
+.booth-scene__glow {
+  background: radial-gradient(
+    120% 70% at 50% 108%,
+    rgba(255, 89, 0, 0.55) 0%,
+    rgba(255, 160, 90, 0.18) 38%,
+    transparent 68%
+  );
+}
+
+.booth-scene__awning {
+  height: 54px;
+  background: radial-gradient(circle at 27px 54px, transparent 20px, #fffdf8 21px)
+    left bottom / 54px 54px repeat-x;
+  filter: drop-shadow(0 6px 0 rgba(255, 89, 0, 0.12));
+}
+

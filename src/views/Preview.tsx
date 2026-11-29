@@ -15,6 +15,7 @@ import { uploadImage } from "../utils/uploadImage";
 import TalabatIcon from "../assets/logo/talabat-icon.svg";
 import TalabatLogo from "../assets/logo/remix-logo.svg";
 import BoothButton from "../component/BoothButton";
+import BoothScene from "../component/BoothScene";
 
 const BRAND_LABELS = {
   id: 1,
@@ -91,7 +92,7 @@ function Preview() {
     setQrMessage(null);
     try {
       const result = await uploadImage(imageToUpload);
-      setShortUrl(result.url);
+      setShortUrl(result.shortUrl || result.url);
       setIsQRModalOpen(true);
     } catch (error) {
       console.error("Server upload failed:", error);
@@ -378,67 +379,8 @@ function Preview() {
       <LoadingSwapping visibility={swaploader} src={printingVideo} />
     </div>
   ) : (
-    <div className="min-h-screen w-full bg-white relative flex flex-col justify-evenly items-center overflow-hidden">
-      {/* Dashed Bottom Fade Grid */}
-      <div
-        className="absolute inset-0 z-[1] pointer-events-none"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, #FF5900 1px, transparent 1px),
-            linear-gradient(to bottom, #FF5900 1px, transparent 1px)
-          `,
-          backgroundSize: "10px 10px",
-          backgroundPosition: "0 0, 0 0",
-          opacity: 0.3,
-          maskImage: `
-            repeating-linear-gradient(
-              to right,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            repeating-linear-gradient(
-              to bottom,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%)
-          `,
-          WebkitMaskImage: `
-            repeating-linear-gradient(
-              to right,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            repeating-linear-gradient(
-              to bottom,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            radial-gradient(ellipse 100% 80% at 50% 100%, #000 50%, transparent 90%)
-          `,
-          maskComposite: "intersect",
-          WebkitMaskComposite: "source-in",
-        }}
-      />
-
-      {/* Amber-style glow background */}
-      <div
-        className="absolute inset-0 z-0 pointer-events-none"
-        style={{
-          backgroundImage: `
-            radial-gradient(125% 125% at 50% 90%, #ffffff 40%, #FF5900 100%)
-          `,
-          backgroundSize: "100% 100%",
-        }}
-      />
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-evenly overflow-hidden">
+      <BoothScene />
 
       <canvas ref={canvasRef} style={{ display: "none" }} />
 
@@ -459,7 +401,7 @@ function Preview() {
 
         {/* Image Preview - 4x6 + label ratio */}
         <div
-          className="group mx-auto rounded-xl overflow-hidden ring-1 ring-offset-8 ring-neutral-300"
+          className="group mx-auto overflow-hidden rounded-xl ring-1 ring-[#ffd2b0] ring-offset-8 ring-offset-[#fff1e4]"
           style={{ width: "min(80vw, 600px)", maxHeight: "75vh" }}
         >
           {finalUrl && (

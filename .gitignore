@@ -25,3 +25,6 @@ out
 *.sln
 *.sw?
 .env
+public/uploads/**
+!public/uploads/.htaccess
+!public/uploads/.gitkeep

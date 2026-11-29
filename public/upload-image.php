@@ -154,14 +154,21 @@ if (file_put_contents($filePath, $decoded) === false) {
 @chmod($filePath, 0644);
 
 
-// ---------- GENERATE URLS ----------
-$scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
-    ? 'https://' : 'http://';
-
+// ---------- GENERATE URLS (works at domain root or a subfolder) ----------
+$https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+    || (isset($_SERVER['SERVER_PORT']) && (string) $_SERVER['SERVER_PORT'] === '443')
+    || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
+$scheme = $https ? 'https://' : 'http://';
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+$scriptDir = rtrim($scriptDir, '/');
+if ($scriptDir === '.' || $scriptDir === '\\') {
+    $scriptDir = '';
+}
+$publicBase = $scheme . $host . $scriptDir;
 
-$fullUrl = "{$scheme}{$host}/uploads/{$year}/{$month}/{$filename}";
-$shortUrl = "{$scheme}{$host}/i/{$uniqueId}";
+$fullUrl = "{$publicBase}/uploads/{$year}/{$month}/{$filename}";
+$shortUrl = "{$publicBase}/i/{$uniqueId}";
 
 debug_log("Full URL: {$fullUrl}");
 debug_log("Short URL: {$shortUrl}");
