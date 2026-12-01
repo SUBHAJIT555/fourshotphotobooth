@@ -20,13 +20,13 @@ function Home() {
         <img
           src={Wordmark}
           alt="orange beach by talabat"
-          className="mt-[24vh] h-auto w-[62vw] max-w-[680px]"
+          className="mt-[20vh] h-auto w-[62vw] max-w-[680px]"
         />
         <button
           type="button"
           aria-label="START"
           onClick={() => router.push("/instruction")}
-          className="mt-[9vh] w-[56vw] max-w-[600px] bg-transparent active:translate-y-1"
+          className="mt-[calc(9vh+120px)] w-[56vw] max-w-[600px] bg-transparent active:translate-y-1"
         >
           <img
             src={StartButton}

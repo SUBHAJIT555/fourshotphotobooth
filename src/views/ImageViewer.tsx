@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
+import { boothApiBase } from "../utils/uploadImage";
 
 /**
  * Image Viewer Component
@@ -29,17 +30,7 @@ function ImageViewer() {
       return;
     }
 
-    // Build the PHP endpoint URL
-    const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-    let endpointUrl: string;
-
-    if (apiUrl) {
-      const baseUrl = apiUrl.replace(/\/+$/, "");
-      endpointUrl = `${baseUrl}/i.php?id=${imageId}`;
-    } else {
-      // For development, use relative path
-      endpointUrl = `/i.php?id=${imageId}`;
-    }
+    const endpointUrl = `${boothApiBase()}/i.php?id=${imageId}&raw=1`;
 
     // Test if the image loads
     const img = new Image();

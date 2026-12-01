@@ -79,17 +79,17 @@ const QRModal = ({ isOpen, onClose, data, message }: QRModalProps) => {
       onClick={onClose}
     >
       <div
-        className="relative max-w-4xl px-10 pb-10 pt-14 transition-all transform bg-[#F4EDE3] rounded-lg shadow-xl"
+        className="relative max-w-4xl px-10 pb-10 pt-14 transition-all transform bg-[#F4EDE3] rounded-2xl shadow-xl"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           onClick={onClose}
           aria-label="Close"
           className={boothBtn(
-            "absolute -right-3 -top-3 z-10 size-11 p-0 shadow-md md:-right-4 md:-top-4",
+            "absolute -right-4 -top-4 z-10 size-14 p-0 shadow-md md:-right-5 md:-top-5 md:size-16",
           )}
         >
-          <IoMdClose />
+          <IoMdClose className="text-[2rem] text-[#490F12] md:text-[2.5rem]" />
         </button>
 
         <div className="flex flex-col items-center">
@@ -116,7 +116,7 @@ const QRModal = ({ isOpen, onClose, data, message }: QRModalProps) => {
               size={560}
               value={qrValue}
               level="H"
-              fgColor="#FF5900"
+              fgColor="#490F12"
               bgColor="#F4EDE3"
               imageSettings={{
                 src: shlogo,

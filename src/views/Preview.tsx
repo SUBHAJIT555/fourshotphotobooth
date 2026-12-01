@@ -424,7 +424,7 @@ function Preview() {
           <img
             src={finalUrl}
             alt="Your photo"
-            className="h-auto max-h-full w-auto max-w-full rounded-[6%/4%] object-contain shadow-[0_16px_28px_rgba(74,13,16,0.18)]"
+            className="h-auto max-h-full w-auto max-w-full object-contain shadow-[0_16px_28px_rgba(74,13,16,0.18)]"
           />
         )}
       </div>

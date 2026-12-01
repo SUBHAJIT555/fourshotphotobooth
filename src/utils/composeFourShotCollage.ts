@@ -1,7 +1,7 @@
 /**
  * Compose four photos into the 10.2 × 15.2 cm print:
- * rounded orange frame, white mat, gray dashed inner line,
- * 2×2 photos, and the orange beach by talabat signature.
+ * sharp orange frame, white mat, 2×2 photos with rounded outer corners,
+ * and the orange beach by talabat signature.
  */
 
 import PrintSignature from "../assets/NewUI/10.2 x 15.2cm-01.svg";
@@ -39,13 +39,44 @@ async function loadSignature(width: number): Promise<HTMLImageElement> {
   }
 }
 
+type OuterCorner = "tl" | "tr" | "bl" | "br";
+
+function traceOuterCorner(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  corner: OuterCorner
+): void {
+  const r = Math.min(radius, w / 2, h / 2);
+  const tl = corner === "tl" ? r : 0;
+  const tr = corner === "tr" ? r : 0;
+  const br = corner === "br" ? r : 0;
+  const bl = corner === "bl" ? r : 0;
+  ctx.beginPath();
+  ctx.moveTo(x + tl, y);
+  ctx.lineTo(x + w - tr, y);
+  ctx.arcTo(x + w, y, x + w, y + tr, tr);
+  ctx.lineTo(x + w, y + h - br);
+  ctx.arcTo(x + w, y + h, x + w - br, y + h, br);
+  ctx.lineTo(x + bl, y + h);
+  ctx.arcTo(x, y + h, x, y + h - bl, bl);
+  ctx.lineTo(x, y + tl);
+  ctx.arcTo(x, y, x + tl, y, tl);
+  ctx.closePath();
+}
+
 function drawCover(
   ctx: CanvasRenderingContext2D,
   img: HTMLImageElement,
   x: number,
   y: number,
   w: number,
-  h: number
+  h: number,
+  corner: OuterCorner,
+  radius: number
 ): void {
   const imgW = img.naturalWidth || img.width;
   const imgH = img.naturalHeight || img.height;
@@ -70,8 +101,7 @@ function drawCover(
   }
 
   ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, w, h);
+  traceOuterCorner(ctx, x, y, w, h, radius, corner);
   ctx.clip();
   ctx.drawImage(img, drawX, drawY, drawW, drawH);
   ctx.restore();
@@ -92,10 +122,10 @@ export async function composeFourShotCollage(
   const HEIGHT = 1800;
   const FRAME = 72;
   const RADIUS = 70;
-  const DASH_INSET = 12;
   const PHOTO_INSET = 22;
   const GAP = 10;
   const BRAND_BAND = 108;
+  const PHOTO_RADIUS = 48;
 
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -140,34 +170,18 @@ export async function composeFourShotCollage(
     loadSignature(logoW),
   ]);
 
+  const corners: OuterCorner[] = ["tl", "tr", "bl", "br"];
   images.forEach((img, i) => {
     const { x, y } = positions[i];
-    drawCover(ctx, img, x, y, cellW, cellH);
+    drawCover(ctx, img, x, y, cellW, cellH, corners[i], PHOTO_RADIUS);
   });
 
   const logoH = logoW * SIGNATURE_RATIO;
   const logoX = (WIDTH - logoW) / 2;
   const footerTop = gridY + gridH;
-  const footerBottom = matY + matH - DASH_INSET;
+  const footerBottom = matY + matH - 16;
   const logoY = footerTop + (footerBottom - footerTop - logoH) / 2;
   ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
-
-  // Drawn last so the gray dashes stay visible around the photos and the signature
-  ctx.save();
-  ctx.strokeStyle = "#B5B5B5";
-  ctx.lineWidth = 4;
-  ctx.setLineDash([18, 14]);
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.roundRect(
-    matX + DASH_INSET,
-    matY + DASH_INSET,
-    matW - DASH_INSET * 2,
-    matH - DASH_INSET * 2,
-    RADIUS - 34,
-  );
-  ctx.stroke();
-  ctx.restore();
 
   return canvas.toDataURL("image/jpeg", 0.92);
 }

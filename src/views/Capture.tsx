@@ -403,17 +403,18 @@ function Capture() {
         />
       )}
 
-      {/* Video stays mounted so the camera is not released between shots */}
+      {/* Video stays mounted so the camera is not released between shots.
+          On this screen it fills the blank between Photobooth and the button. */}
       <div
         className={
-          showLive
-            ? "absolute left-1/2 top-[34vh] z-20 flex -translate-x-1/2 flex-col items-center"
-            : "pointer-events-none absolute left-1/2 top-[34vh] -z-10 flex -translate-x-1/2 flex-col items-center opacity-0"
+          phase === "review"
+            ? "pointer-events-none absolute left-1/2 top-[32vh] -z-10 flex -translate-x-1/2 flex-col items-center opacity-0"
+            : "absolute left-1/2 top-[32vh] z-20 flex -translate-x-1/2 flex-col items-center"
         }
       >
         <div
           className="relative overflow-hidden rounded-[1.8rem] bg-black shadow-[0_16px_28px_rgba(74,13,16,0.18)]"
-          style={{ aspectRatio: "2 / 3", height: "min(52vh, 740px)", width: "auto" }}
+          style={{ aspectRatio: "2 / 3", height: "42vh", width: "auto", maxWidth: "88vw" }}
         >
           <video
             ref={videoRef}
@@ -445,7 +446,7 @@ function Capture() {
           {showLive && (
             <motion.div
               key="status-pill"
-              className="mt-[12px] rounded-full bg-[#FF5900] px-6 py-2.5 text-lg font-semibold text-white shadow-[0_8px_16px_rgba(74,13,16,0.22)]"
+              className="mt-[12px] rounded-full bg-[#FF5900] px-12 py-5 text-4xl font-semibold text-white shadow-[0_8px_16px_rgba(74,13,16,0.22)]"
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 6 }}

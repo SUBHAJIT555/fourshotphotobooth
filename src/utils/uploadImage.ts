@@ -15,18 +15,30 @@ interface UploadImageApiPayload {
 }
 
 /**
+ * Folder the booth lives in. A bare host such as https://codegamebds.com
+ * must not be used on its own, or the QR is saved by the old root site.
+ */
+export function boothApiBase(): string {
+  const appBase = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
+  const apiUrl = (process.env.NEXT_PUBLIC_API_URL || "").replace(/\/+$/, "");
+
+  if (!apiUrl) return appBase;
+  if (appBase && (apiUrl.endsWith(appBase) || apiUrl.includes(`${appBase}/`))) {
+    return apiUrl;
+  }
+  if (appBase && /^https?:\/\/[^/]+$/i.test(apiUrl)) {
+    return `${apiUrl}${appBase}`;
+  }
+  return apiUrl;
+}
+
+/**
  * Upload image to server and get shareable URL
  */
 export const uploadImage = async (
   base64Image: string
 ): Promise<UploadImageResult> => {
-  const apiUrl = process.env.NEXT_PUBLIC_API_URL || "";
-  const appBase = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");
-
-  const baseUrl = apiUrl.replace(/\/+$/, "");
-  const uploadUrl = baseUrl
-    ? `${baseUrl}/upload-image.php`
-    : `${appBase}/upload-image.php`;
+  const uploadUrl = `${boothApiBase()}/upload-image.php`;
 
   try {
     const response = await fetch(uploadUrl, {
