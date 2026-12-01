@@ -3,12 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import Logo from "../component/Logo";
 import { removeData, saveData } from "../utils/localStorageDB";
-import BoothButton from "../component/BoothButton";
 import ShotReadyPopup from "../component/ShotReadyPopup";
-import BoothScene from "../component/BoothScene";
 import { composeFourShotCollage } from "../utils/composeFourShotCollage";
+import PageBackground from "../assets/NewUI/background_0222-01.svg";
+import Wordmark from "../assets/NewUI/orange beach by talabat_upside-01.svg";
+import PhotoboothMark from "../assets/NewUI/photobooth-01.svg";
+import ClickToCapture from "../assets/NewUI/click to capture-01.svg";
+import ReviewMark from "../assets/NewUI/review you photos-01.svg";
+import RetakeButton from "../assets/NewUI/retake-01.svg";
+import SubmitButton from "../assets/NewUI/submit-01.svg";
 
 const TOTAL_SHOTS = 4;
 const READY_MS = 1800;
@@ -35,34 +39,57 @@ function stopSharedStream() {
   }
 }
 
+function isLive(stream: MediaStream | null): stream is MediaStream {
+  return !!stream && stream.getTracks().some((track) => track.readyState === "live");
+}
+
+async function openCameraStream(): Promise<MediaStream> {
+  const constraints: MediaStreamConstraints[] = [
+    { audio: false, video: { facingMode: "user" } },
+    { audio: false, video: true },
+  ];
+  let lastError: unknown;
+
+  for (const constraint of constraints) {
+    for (let attempt = 0; attempt < 3; attempt += 1) {
+      try {
+        return await navigator.mediaDevices.getUserMedia(constraint);
+      } catch (error) {
+        lastError = error;
+        const name = error instanceof DOMException ? error.name : "";
+        if (name === "NotAllowedError" || name === "SecurityError") throw error;
+        if (name === "OverconstrainedError") break;
+        // Windows keeps the camera locked briefly after the last stream stops.
+        await wait(500 * (attempt + 1));
+      }
+    }
+  }
+
+  throw lastError;
+}
+
 async function acquireSharedStream(): Promise<MediaStream> {
   if (releaseTimer != null) clearTimeout(releaseTimer);
   releaseTimer = null;
 
-  if (sharedStream?.getTracks().some((t) => t.readyState === "live")) {
-    return sharedStream;
-  }
-
+  if (isLive(sharedStream)) return sharedStream;
   if (startingShared) return startingShared;
 
   startingShared = (async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          width: { ideal: 1280 },
-          height: { ideal: 720 },
-          facingMode: "user",
-        },
-        audio: false,
-      });
-      sharedStream = stream;
-      return stream;
-    } finally {
-      startingShared = null;
+    if (sharedStream) {
+      stopSharedStream();
+      await wait(400);
     }
+    const stream = await openCameraStream();
+    sharedStream = stream;
+    return stream;
   })();
 
-  return startingShared;
+  try {
+    return await startingShared;
+  } finally {
+    startingShared = null;
+  }
 }
 
 /**
@@ -83,7 +110,6 @@ function Capture() {
   const [shots, setShots] = useState<(string | null)[]>(
     Array(TOTAL_SHOTS).fill(null),
   );
-  const [cameraReady, setCameraReady] = useState(false);
   const [composing, setComposing] = useState(false);
 
   const streamRef = useRef<MediaStream | null>(null);
@@ -91,7 +117,7 @@ function Capture() {
   const shotsRef = useRef<(string | null)[]>(shots);
   shotsRef.current = shots;
 
-  const showCamera = phase === "idle" || phase === "ready" || phase === "countdown";
+  const showLive = phase === "ready" || phase === "countdown";
   const allFilled = shots.every(Boolean);
 
   const attachStreamToVideo = useCallback(() => {
@@ -112,7 +138,6 @@ function Capture() {
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
-    setCameraReady(false);
   }, []);
 
   const startCamera = useCallback(async () => {
@@ -136,13 +161,14 @@ function Capture() {
           resolve();
         };
         video.addEventListener("canplay", done);
-        setTimeout(done, 2000);
+        setTimeout(done, 2500);
       });
 
-      setCameraReady(true);
+      attachStreamToVideo();
+      return true;
     } catch (error) {
       console.error("Error accessing the camera:", error);
-      setCameraReady(false);
+      return false;
     }
   }, [attachStreamToVideo]);
 
@@ -234,7 +260,8 @@ function Capture() {
       replaceAll?: boolean;
     }) => {
       const gen = ++sequenceGen.current;
-      await startCamera();
+      const cameraOk = await startCamera();
+      if (!cameraOk || sequenceGen.current !== gen) return;
 
       let nextShots = replaceAll
         ? Array(TOTAL_SHOTS).fill(null)
@@ -299,6 +326,19 @@ function Capture() {
     });
   };
 
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+    };
+  }, []);
+
   // Keep one camera session; delay release so Strict Mode remount can reuse the same device
   useEffect(() => {
     startCamera();
@@ -312,14 +352,14 @@ function Capture() {
       if (releaseTimer != null) clearTimeout(releaseTimer);
       releaseTimer = setTimeout(() => {
         stopSharedStream();
-      }, 400);
+      }, 1200);
     };
   }, [startCamera]);
 
   // Re-attach stream if the <video> remounts while stream is still live
   useEffect(() => {
-    if (showCamera) attachStreamToVideo();
-  }, [showCamera, phase, attachStreamToVideo]);
+    if (phase !== "review") attachStreamToVideo();
+  }, [phase, attachStreamToVideo]);
 
   const handleSubmit = async () => {
     if (!allFilled || composing) return;
@@ -341,127 +381,156 @@ function Capture() {
   };
 
   return (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-evenly overflow-hidden">
-      <BoothScene />
+    <div className="fixed inset-0 h-dvh w-full overflow-hidden">
+      <img
+        src={PageBackground}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
+      <canvas ref={canvasRef} className="hidden" />
 
-      <div className="relative z-[2] flex w-full flex-1 flex-col items-center justify-evenly px-4 py-4 text-white">
-        <Logo />
-        <canvas ref={canvasRef} className="hidden" />
+      <img
+        src={Wordmark}
+        alt="orange beach by talabat"
+        className="absolute left-1/2 top-[8vh] z-30 h-auto w-[58vw] max-w-[640px] -translate-x-1/2"
+      />
 
-        {/* Keep <video> mounted always so the device handle is never released mid-sequence */}
-        <div className={showCamera ? "contents" : "hidden"}>
-          <div className="flex w-full flex-col items-center">
-            <div
-              className="relative flex items-center justify-center overflow-hidden rounded-3xl ring-1 ring-[#ffd2b0] ring-offset-8 ring-offset-[#fff1e4]"
-              style={{
-                aspectRatio: "2/3",
-                width: "min(70vw, 420px)",
-                maxHeight: "52vh",
-              }}
-            >
-              <video
-                ref={videoRef}
-                className="h-full w-full scale-x-[-1] rounded-3xl bg-black object-cover shadow-lg"
-                autoPlay
-                muted
-                playsInline
-              />
+      {phase !== "review" && (
+        <img
+          src={PhotoboothMark}
+          alt="Photobooth"
+          className="absolute left-1/2 top-[16vh] z-10 h-auto w-[48vw] max-w-[520px] -translate-x-1/2"
+        />
+      )}
 
-              <ShotReadyPopup open={phase === "ready"} shotIndex={activeIndex} />
+      {/* Video stays mounted so the camera is not released between shots */}
+      <div
+        className={
+          showLive
+            ? "absolute left-1/2 top-[34vh] z-20 flex -translate-x-1/2 flex-col items-center"
+            : "pointer-events-none absolute left-1/2 top-[34vh] -z-10 flex -translate-x-1/2 flex-col items-center opacity-0"
+        }
+      >
+        <div
+          className="relative overflow-hidden rounded-[1.8rem] bg-black shadow-[0_16px_28px_rgba(74,13,16,0.18)]"
+          style={{ aspectRatio: "2 / 3", height: "min(52vh, 740px)", width: "auto" }}
+        >
+          <video
+            ref={videoRef}
+            className="h-full w-full scale-x-[-1] bg-black object-cover"
+            autoPlay
+            muted
+            playsInline
+          />
 
-              <AnimatePresence>
-                {phase === "countdown" && countdown !== null && countdown > 0 && (
-                  <motion.p
-                    key={countdown}
-                    className="pointer-events-none absolute bottom-2 right-4 z-20 text-[7.5rem] font-bold leading-none text-[#FF5900] drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
-                    initial={{ opacity: 0, scale: 0.72 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 1.12 }}
-                    transition={{ duration: 0.4, ease: EASE }}
-                  >
-                    {countdown}
-                  </motion.p>
-                )}
-              </AnimatePresence>
-            </div>
+          <ShotReadyPopup open={phase === "ready"} shotIndex={activeIndex} />
 
-            <AnimatePresence mode="wait">
-              {(phase === "ready" || phase === "countdown") && (
-                <motion.div
-                  key="status-pill"
-                  className="mt-5 rounded-full bg-[#FF5900] px-6 py-2.5 text-lg font-semibold text-white shadow-[inset_0_3px_0_0_rgba(255,255,255,0.22),0_2px_4px_0_rgba(255,89,0,0.28)]"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: 6 }}
-                  transition={{ duration: 0.4, ease: EASE }}
-                >
-                  Capturing… {activeIndex + 1}/{TOTAL_SHOTS}
-                </motion.div>
-              )}
-            </AnimatePresence>
-
-            {phase === "idle" && (
-              <div className="mt-6">
-                <BoothButton size="lg" onClick={startSequence} disabled={!cameraReady}>
-                  {cameraReady ? "Click to Capture" : "Starting camera…"}
-                </BoothButton>
-              </div>
+          <AnimatePresence>
+            {phase === "countdown" && countdown !== null && countdown > 0 && (
+              <motion.p
+                key={countdown}
+                className="pointer-events-none absolute bottom-2 right-4 z-20 text-[clamp(4.5rem,14vw,7.5rem)] font-bold leading-none text-[#FF5900] drop-shadow-[0_4px_12px_rgba(0,0,0,0.35)]"
+                initial={{ opacity: 0, scale: 0.72 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 1.12 }}
+                transition={{ duration: 0.4, ease: EASE }}
+              >
+                {countdown}
+              </motion.p>
             )}
-          </div>
+          </AnimatePresence>
         </div>
 
-        {/* REVIEW PHASE */}
-        <AnimatePresence mode="wait">
-          {phase === "review" && (
+        <AnimatePresence>
+          {showLive && (
             <motion.div
-              key="review"
-              className="flex w-full max-w-xl flex-col items-center"
-              initial={{ opacity: 0, y: 16 }}
+              key="status-pill"
+              className="mt-[12px] rounded-full bg-[#FF5900] px-6 py-2.5 text-lg font-semibold text-white shadow-[0_8px_16px_rgba(74,13,16,0.22)]"
+              initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -12 }}
-              transition={{ duration: 0.5, ease: EASE }}
+              exit={{ opacity: 0, y: 6 }}
+              transition={{ duration: 0.4, ease: EASE }}
             >
-              <div className="w-full rounded-2xl border-[6px] border-white bg-white p-3 shadow-lg">
-                <div className="grid grid-cols-2 gap-2">
-                  {shots.map((src, i) => (
-                    <div
-                      key={i}
-                      className="relative aspect-[3/4] overflow-hidden rounded-md bg-neutral-100"
-                    >
-                      {src ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img
-                          src={src}
-                          alt={`Shot ${i + 1}`}
-                          className="h-full w-full object-cover"
-                        />
-                      ) : null}
-
-                      <button
-                        type="button"
-                        onClick={() => retakeOne(i)}
-                        disabled={composing}
-                        className="booth-btn absolute bottom-2 right-2 px-3 py-1.5 text-xs font-semibold uppercase tracking-wide"
-                      >
-                        Retake {ordinals[i]}
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="mt-8 flex flex-wrap justify-center gap-6">
-                <BoothButton size="lg" onClick={retakeAll} disabled={composing}>
-                  Retake
-                </BoothButton>
-                <BoothButton size="lg" onClick={handleSubmit} disabled={composing || !allFilled}>
-                  {composing ? "Submitting…" : "Submit"}
-                </BoothButton>
-              </div>
+              Capturing… {activeIndex + 1}/{TOTAL_SHOTS}
             </motion.div>
           )}
         </AnimatePresence>
       </div>
+
+      {phase === "idle" && (
+        <button
+          type="button"
+          aria-label="CLICK TO CAPTURE"
+          onClick={startSequence}
+          className="absolute left-1/2 top-[78vh] z-10 w-[64vw] max-w-[720px] -translate-x-1/2 bg-transparent"
+        >
+          <img
+            src={ClickToCapture}
+            alt=""
+            className="h-auto w-full [filter:drop-shadow(0_14px_10px_rgba(74,13,16,0.38))]"
+          />
+        </button>
+      )}
+
+      {phase === "review" && (
+        <div className="absolute inset-x-0 top-[18vh] bottom-[8vh] z-10 flex flex-col items-center">
+          <img
+            src={ReviewMark}
+            alt="Review your photos. Check your photos and choose to retake or submit."
+            className="h-auto w-[36vw] max-w-[380px] shrink-0"
+          />
+          <div className="mt-[0.6vh] grid min-h-0 w-[min(82vw,640px)] flex-1 grid-cols-2 grid-rows-2 gap-[1vh]">
+            {shots.map((src, i) => (
+              <div
+                key={i}
+                className="relative min-h-0 overflow-hidden rounded-2xl bg-white/40 shadow-[0_10px_18px_rgba(74,13,16,0.12)]"
+              >
+                {src ? (
+                  <img src={src} alt={`Shot ${i + 1}`} className="h-full w-full object-cover" />
+                ) : null}
+                <button
+                  type="button"
+                  aria-label={`Retake ${ordinals[i]} shot`}
+                  onClick={() => retakeOne(i)}
+                  disabled={composing}
+                  className="absolute bottom-[3%] right-[3%] w-[52%] bg-transparent disabled:opacity-60"
+                >
+                  <img src={RetakeButton} alt="" className="h-auto w-full" />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-[1vh] flex w-[78vw] max-w-[820px] shrink-0 items-center justify-center gap-[3vw]">
+            <button
+              type="button"
+              aria-label="RETAKE"
+              onClick={retakeAll}
+              disabled={composing}
+              className="w-[36vw] max-w-[360px] bg-transparent disabled:opacity-60"
+            >
+              <img
+                src={RetakeButton}
+                alt=""
+                className="h-auto w-full [filter:drop-shadow(0_10px_8px_rgba(74,13,16,0.28))]"
+              />
+            </button>
+            <button
+              type="button"
+              aria-label="SUBMIT"
+              onClick={handleSubmit}
+              disabled={composing || !allFilled}
+              className="w-[36vw] max-w-[360px] bg-transparent disabled:opacity-60"
+            >
+              <img
+                src={SubmitButton}
+                alt=""
+                className="h-auto w-full [filter:drop-shadow(0_10px_8px_rgba(74,13,16,0.28))]"
+              />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

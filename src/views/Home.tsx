@@ -1,86 +1,39 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import Logo from "../component/Logo";
-import BackgroundImage from "../assets/logo/background.png";
-import BoothButton from "../component/BoothButton";
+import HomeBackground from "../assets/NewUI/homepagebg.png";
+import Wordmark from "../assets/NewUI/orange beach by talabat-01.svg";
+import StartButton from "../assets/NewUI/start-01.svg";
 
 function Home() {
   const router = useRouter();
+
   return (
-    <div className="flex overflow-hidden relative flex-col justify-evenly items-center w-full h-screen min-h-screen text-white">
-      {/* Dashed grid - behind image so it doesn't overlay the camera */}
-      <div
-        className="absolute inset-0 z-[-1] pointer-events-none"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, #FF5900 1px, transparent 1px),
-            linear-gradient(to bottom, #FF5900 1px, transparent 1px)
-          `,
-          backgroundSize: "2px 2px",
-          backgroundPosition: "0 0, 0 0",
-          maskImage: `
-            repeating-linear-gradient(
-              to right,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            repeating-linear-gradient(
-              to bottom,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            radial-gradient(ellipse 70% 60% at 50% 0%, #000 60%, transparent 100%)
-          `,
-          WebkitMaskImage: `
-            repeating-linear-gradient(
-              to right,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            repeating-linear-gradient(
-              to bottom,
-              black 0px,
-              black 3px,
-              transparent 3px,
-              transparent 8px
-            ),
-            radial-gradient(ellipse 70% 60% at 50% 0%, #000 60%, transparent 100%)
-          `,
-          maskComposite: "intersect",
-          WebkitMaskComposite: "source-in",
-        }}
+    <div className="relative h-screen min-h-screen w-full overflow-hidden">
+      <img
+        src={HomeBackground}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover object-center"
       />
 
-      {/* Background image - on top of grid */}
-      <div className="absolute inset-0 z-0 overflow-hidden">
+      <div className="relative z-10 flex h-full flex-col items-center">
         <img
-          src={BackgroundImage}
-          alt=""
-          className="w-full h-full min-h-full object-cover object-top translate-y-[8%]"
-          aria-hidden
+          src={Wordmark}
+          alt="orange beach by talabat"
+          className="mt-[24vh] h-auto w-[62vw] max-w-[680px]"
         />
-      </div>
-
-      {/* Logo */}
-      <div className="z-[2] mb-[15vw] -mt-[10vw]">
-        <Logo />
-      </div>
-
-      {/* Start Button */}
-      <div className="flex justify-center items-center z-[2] mt-[90vw]">
-        <BoothButton
-          size="lg"
+        <button
+          type="button"
+          aria-label="START"
           onClick={() => router.push("/instruction")}
+          className="mt-[9vh] w-[56vw] max-w-[600px] bg-transparent active:translate-y-1"
         >
-          Start
-        </BoothButton>
+          <img
+            src={StartButton}
+            alt=""
+            className="h-auto w-full [filter:drop-shadow(0_14px_10px_rgba(74,13,16,0.38))]"
+          />
+        </button>
       </div>
     </div>
   );

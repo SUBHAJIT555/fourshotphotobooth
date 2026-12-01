@@ -1,13 +1,14 @@
 /**
- * Compose four photos into a 2x2 collage:
- * thick orange frame, white mat, gutters between cells,
- * home-page talabat logo centered in the brand band below the grid.
+ * Compose four photos into the 10.2 × 15.2 cm print:
+ * rounded orange frame, white mat, gray dashed inner line,
+ * 2×2 photos, and the orange beach by talabat signature.
  */
 
-import TalabatLogo from "../assets/logo/remix-logo.svg";
+import PrintSignature from "../assets/NewUI/10.2 x 15.2cm-01.svg";
 
 const ORANGE = "#FF5900";
 const WHITE = "#FFFFFF";
+const SIGNATURE_RATIO = 20.89 / 252.16;
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -17,6 +18,25 @@ function loadImage(src: string): Promise<HTMLImageElement> {
     img.onerror = reject;
     img.src = src;
   });
+}
+
+/** Rasterize the signature at its real wide ratio so the wordmark is not squashed. */
+async function loadSignature(width: number): Promise<HTMLImageElement> {
+  const height = Math.max(1, Math.round(width * SIGNATURE_RATIO));
+  const response = await fetch(PrintSignature);
+  const text = await response.text();
+  const sized = text.replace(
+    "<svg ",
+    `<svg width="${width}" height="${height}" `,
+  );
+  const url = URL.createObjectURL(
+    new Blob([sized], { type: "image/svg+xml" }),
+  );
+  try {
+    return await loadImage(url);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 function drawCover(
@@ -71,8 +91,11 @@ export async function composeFourShotCollage(
   const WIDTH = 1200;
   const HEIGHT = 1800;
   const FRAME = 72;
-  const GAP = 16;
-  const BRAND_BAND = 140;
+  const RADIUS = 70;
+  const DASH_INSET = 12;
+  const PHOTO_INSET = 22;
+  const GAP = 10;
+  const BRAND_BAND = 108;
 
   const canvas = document.createElement("canvas");
   canvas.width = WIDTH;
@@ -82,23 +105,24 @@ export async function composeFourShotCollage(
     throw new Error("Could not get 2d canvas context");
   }
 
-  // Orange outer frame
+  // Square outer corners. The preview page rounds the card with CSS;
+  // this file is what the QR download gives the guest.
   ctx.fillStyle = ORANGE;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
-  // White inner mat
   const matX = FRAME;
   const matY = FRAME;
   const matW = WIDTH - FRAME * 2;
   const matH = HEIGHT - FRAME * 2;
   ctx.fillStyle = WHITE;
-  ctx.fillRect(matX, matY, matW, matH);
+  ctx.beginPath();
+  ctx.roundRect(matX, matY, matW, matH, RADIUS - 24);
+  ctx.fill();
 
-  // Photo area sits above the brand band
-  const gridX = matX + GAP;
-  const gridY = matY + GAP;
-  const gridW = matW - GAP * 2;
-  const gridH = matH - GAP * 2 - BRAND_BAND;
+  const gridX = matX + PHOTO_INSET;
+  const gridY = matY + PHOTO_INSET;
+  const gridW = matW - PHOTO_INSET * 2;
+  const gridH = matH - PHOTO_INSET - BRAND_BAND;
 
   const cellW = (gridW - GAP) / 2;
   const cellH = (gridH - GAP) / 2;
@@ -110,9 +134,10 @@ export async function composeFourShotCollage(
     { x: gridX + cellW + GAP, y: gridY + cellH + GAP },
   ];
 
+  const logoW = Math.round(gridW * 0.82);
   const [images, logoImg] = await Promise.all([
     Promise.all(imageDataUrls.map(loadImage)),
-    loadImage(TalabatLogo),
+    loadSignature(logoW),
   ]);
 
   images.forEach((img, i) => {
@@ -120,22 +145,29 @@ export async function composeFourShotCollage(
     drawCover(ctx, img, x, y, cellW, cellH);
   });
 
-  // Same logo as home page (remix-logo), centered in brand band
-  const logoMaxH = 78;
-  const logoMaxW = 320;
-  const logoRatio =
-    (logoImg.naturalWidth || logoImg.width) /
-    (logoImg.naturalHeight || logoImg.height || 1);
-  let logoH = logoMaxH;
-  let logoW = logoH * logoRatio;
-  if (logoW > logoMaxW) {
-    logoW = logoMaxW;
-    logoH = logoW / logoRatio;
-  }
-
+  const logoH = logoW * SIGNATURE_RATIO;
   const logoX = (WIDTH - logoW) / 2;
-  const logoY = gridY + gridH + (BRAND_BAND - logoH) / 2 + GAP / 2;
+  const footerTop = gridY + gridH;
+  const footerBottom = matY + matH - DASH_INSET;
+  const logoY = footerTop + (footerBottom - footerTop - logoH) / 2;
   ctx.drawImage(logoImg, logoX, logoY, logoW, logoH);
+
+  // Drawn last so the gray dashes stay visible around the photos and the signature
+  ctx.save();
+  ctx.strokeStyle = "#B5B5B5";
+  ctx.lineWidth = 4;
+  ctx.setLineDash([18, 14]);
+  ctx.lineJoin = "round";
+  ctx.beginPath();
+  ctx.roundRect(
+    matX + DASH_INSET,
+    matY + DASH_INSET,
+    matW - DASH_INSET * 2,
+    matH - DASH_INSET * 2,
+    RADIUS - 34,
+  );
+  ctx.stroke();
+  ctx.restore();
 
   return canvas.toDataURL("image/jpeg", 0.92);
 }

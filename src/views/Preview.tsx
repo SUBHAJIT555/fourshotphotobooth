@@ -1,21 +1,22 @@
 "use client";
 
-import { IoHome, IoQrCode } from "react-icons/io5";
 // import { IoArrowBack } from "react-icons/io5"; // back UI hidden
 // import { ImPrinter } from "react-icons/im"; // print UI hidden — re-enable with print button
 import Link from "next/link";
 import QRModal from "../component/QRModal";
 import { useEffect, useState, useRef, useCallback } from "react";
 import { PDFDocument } from "pdf-lib";
-import Logo from "../component/Logo";
 import LoadingSwapping from "../component/LoadingSwapping";
 import printingVideo from "../assets/printing.webm";
 import { getData } from "../utils/localStorageDB";
+import { composeFourShotCollage } from "../utils/composeFourShotCollage";
 import { uploadImage } from "../utils/uploadImage";
 import TalabatIcon from "../assets/logo/talabat-icon.svg";
 import TalabatLogo from "../assets/logo/remix-logo.svg";
-import BoothButton from "../component/BoothButton";
-import BoothScene from "../component/BoothScene";
+import PageBackground from "../assets/NewUI/background_0222-01.svg";
+import Wordmark from "../assets/NewUI/orange beach by talabat_upside-01.svg";
+import QrButton from "../assets/NewUI/qr-01.svg";
+import HomeButton from "../assets/NewUI/home-01.svg";
 
 const BRAND_LABELS = {
   id: 1,
@@ -44,6 +45,19 @@ function Preview() {
   useEffect(() => {
     setswaloader(loading ? "block" : "none");
   }, [loading]);
+
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prevHtml = html.style.overflow;
+    const prevBody = body.style.overflow;
+    html.style.overflow = "hidden";
+    body.style.overflow = "hidden";
+    return () => {
+      html.style.overflow = prevHtml;
+      body.style.overflow = prevBody;
+    };
+  }, []);
 
   // const uploadToImgbb = async (base64Image) => {
   //   const apiKey =
@@ -103,17 +117,9 @@ function Preview() {
     }
   };
 
-  // Four-shot collage already includes orange frame + branding.
-  // Keep this compositor for legacy single-photo sessions.
+  // Kept for legacy single-photo sessions. Four-shot prints are rebuilt below.
   const composeImageWithLabel = useCallback(() => {
     if (!savedImage || !canvasRef.current) return;
-
-    // Collage sessions: use image as-is (already framed)
-    const shotPhotos = getData<unknown[]>("shotPhotos");
-    if (Array.isArray(shotPhotos) && shotPhotos.length === 4) {
-      setFinalImageWithLabel(savedImage);
-      return;
-    }
 
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
@@ -284,11 +290,31 @@ function Preview() {
   }, [savedImage, BRAND_LABELS]);
 
   useEffect(() => {
-    if (savedImage) {
-      composeImageWithLabel();
-      setShortUrl(null);
+    if (!savedImage) return;
+    setShortUrl(null);
+
+    const shotPhotos = getData<unknown[]>("shotPhotos");
+    if (
+      Array.isArray(shotPhotos) &&
+      shotPhotos.length === 4 &&
+      shotPhotos.every((item) => typeof item === "string")
+    ) {
+      let cancelled = false;
+      composeFourShotCollage(shotPhotos as string[])
+        .then((collage) => {
+          if (!cancelled) setFinalImageWithLabel(collage);
+        })
+        .catch((error) => {
+          console.error("Failed to compose collage:", error);
+          if (!cancelled) setFinalImageWithLabel(savedImage);
+        });
+      return () => {
+        cancelled = true;
+      };
     }
-  }, [savedImage, BRAND_LABELS, composeImageWithLabel]);
+
+    composeImageWithLabel();
+  }, [savedImage, composeImageWithLabel]);
 
   const uint8ArrayToBase64 = (uint8Array: Uint8Array) => {
     let binary = "";
@@ -379,76 +405,52 @@ function Preview() {
       <LoadingSwapping visibility={swaploader} src={printingVideo} />
     </div>
   ) : (
-    <div className="relative flex min-h-screen w-full flex-col items-center justify-evenly overflow-hidden">
-      <BoothScene />
-
+    <div className="fixed inset-0 h-dvh w-full overflow-hidden">
+      <img
+        src={PageBackground}
+        alt=""
+        className="absolute inset-0 h-full w-full object-cover object-center"
+      />
       <canvas ref={canvasRef} style={{ display: "none" }} />
 
-      {/* Top-left back button hidden for booth flow — keep for later re-enable
-      <Link
-        href="/capture"
-        aria-label="Back to capture"
-        className="absolute left-6 top-6 z-[3]"
-      >
-        <BoothButton className="size-14 min-h-0 p-0 md:size-20 [&_svg]:size-8 md:[&_svg]:size-12">
-          <IoArrowBack className="text-white" />
-        </BoothButton>
-      </Link>
-      */}
+      <img
+        src={Wordmark}
+        alt="orange beach by talabat"
+        className="absolute left-1/2 top-[7vh] z-10 h-auto w-[58vw] max-w-[640px] -translate-x-1/2"
+      />
 
-      <div className="flex flex-col justify-evenly items-center w-full flex-1 relative z-[2] text-white px-4 min-h-screen">
-        <Logo />
-
-        {/* Image Preview - 4x6 + label ratio */}
-        <div
-          className="group mx-auto overflow-hidden rounded-xl ring-1 ring-[#ffd2b0] ring-offset-8 ring-offset-[#fff1e4]"
-          style={{ width: "min(80vw, 600px)", maxHeight: "75vh" }}
-        >
-          {finalUrl && (
-            <img
-              src={finalUrl}
-              alt="Your photo"
-              className="w-full h-auto object-contain transition-transform duration-300 "
-            />
-          )}
-        </div>
-
-        {/* Action Buttons — QR only (print kept in code, hidden from UI) */}
-        <div className="flex flex-wrap gap-10 justify-center text-zinc-200">
-          {/* Print disabled for this booth mode — keep handler for later re-enable
-          <BoothButton size="icon" onClick={printImageAsPDF}>
-            <ImPrinter className="text-white" />
-          </BoothButton>
-          */}
-
-          <BoothButton
-            size="icon"
-            onClick={handleQRClick}
-            disabled={isUploading}
-          >
-            {isUploading ? (
-              <div className="animate-spin text-4xl text-white md:text-5xl">
-                ⏳
-              </div>
-            ) : (
-              <IoQrCode className="text-white" />
-            )}
-          </BoothButton>
-
-          <Link href="/">
-            <BoothButton size="icon">
-              <IoHome className="text-white" />
-            </BoothButton>
-          </Link>
-        </div>
-
-        <QRModal
-          isOpen={isQRModalOpen}
-          onClose={() => setIsQRModalOpen(false)}
-          data={shortUrl ?? undefined}
-          message={qrMessage ?? undefined}
-        />
+      <div className="absolute left-1/2 top-[16vh] z-10 flex h-[62vh] w-[78vw] -translate-x-1/2 items-center justify-center">
+        {finalUrl && (
+          <img
+            src={finalUrl}
+            alt="Your photo"
+            className="h-auto max-h-full w-auto max-w-full rounded-[6%/4%] object-contain shadow-[0_16px_28px_rgba(74,13,16,0.18)]"
+          />
+        )}
       </div>
+
+      <div className="absolute inset-x-0 bottom-[6vh] z-10 flex items-center justify-center gap-5">
+        <button
+          type="button"
+          aria-label="QR"
+          onClick={handleQRClick}
+          disabled={isUploading}
+          className="w-[18vw] max-w-[150px] bg-transparent disabled:opacity-60"
+        >
+          <img src={QrButton} alt="" className="h-auto w-full" />
+        </button>
+        <span className="h-14 w-[2px] rounded-full bg-white/90" />
+        <Link href="/" aria-label="Home" className="w-[18vw] max-w-[150px]">
+          <img src={HomeButton} alt="" className="h-auto w-full" />
+        </Link>
+      </div>
+
+      <QRModal
+        isOpen={isQRModalOpen}
+        onClose={() => setIsQRModalOpen(false)}
+        data={shortUrl ?? undefined}
+        message={qrMessage ?? undefined}
+      />
     </div>
   );
 }
