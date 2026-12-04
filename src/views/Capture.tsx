@@ -6,8 +6,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { removeData, saveData } from "../utils/localStorageDB";
 import ShotReadyPopup from "../component/ShotReadyPopup";
 import { composeFourShotCollage } from "../utils/composeFourShotCollage";
-import PageBackground from "../assets/NewUI/background_0222-01.svg";
-import Wordmark from "../assets/NewUI/orange beach by talabat_upside-01.svg";
+import PageBackground from "../assets/bigscreen_bg_and_logo/bigscree_bg.png";
+import Wordmark from "../assets/bigscreen_bg_and_logo/orangebooth.svg";
 import PhotoboothMark from "../assets/NewUI/photobooth-01.svg";
 import ClickToCapture from "../assets/NewUI/click to capture-01.svg";
 import ReviewMark from "../assets/NewUI/review you photos-01.svg";
@@ -391,15 +391,15 @@ function Capture() {
 
       <img
         src={Wordmark}
-        alt="orange beach by talabat"
-        className="absolute left-1/2 top-[8vh] z-30 h-auto w-[58vw] max-w-[640px] -translate-x-1/2"
+        alt="The Orange Booth by talabat"
+        className="absolute left-1/2 top-[5vh] z-30 h-auto w-[52vw] max-w-[560px] -translate-x-1/2"
       />
 
       {phase !== "review" && (
         <img
           src={PhotoboothMark}
           alt="Photobooth"
-          className="absolute left-1/2 top-[16vh] z-10 h-auto w-[48vw] max-w-[520px] -translate-x-1/2"
+          className="absolute left-1/2 top-[18vh] z-10 h-auto w-[34vw] max-w-[360px] -translate-x-1/2"
         />
       )}
 
@@ -408,8 +408,8 @@ function Capture() {
       <div
         className={
           phase === "review"
-            ? "pointer-events-none absolute left-1/2 top-[32vh] -z-10 flex -translate-x-1/2 flex-col items-center opacity-0"
-            : "absolute left-1/2 top-[32vh] z-20 flex -translate-x-1/2 flex-col items-center"
+            ? "pointer-events-none absolute left-1/2 top-[calc(32vh+28px)] -z-10 flex -translate-x-1/2 flex-col items-center opacity-0"
+            : "absolute left-1/2 top-[calc(32vh+28px)] z-20 flex -translate-x-1/2 flex-col items-center"
         }
       >
         <div
@@ -463,7 +463,7 @@ function Capture() {
           type="button"
           aria-label="CLICK TO CAPTURE"
           onClick={startSequence}
-          className="absolute left-1/2 top-[78vh] z-10 w-[64vw] max-w-[720px] -translate-x-1/2 bg-transparent"
+          className="absolute left-1/2 top-[calc(78vh+28px)] z-10 w-[64vw] max-w-[720px] -translate-x-1/2 bg-transparent"
         >
           <img
             src={ClickToCapture}

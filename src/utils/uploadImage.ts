@@ -15,8 +15,8 @@ interface UploadImageApiPayload {
 }
 
 /**
- * Folder the booth lives in. A bare host such as https://codegamebds.com
- * must not be used on its own, or the QR is saved by the old root site.
+ * API base for this booth only.
+ * cm7 uses https://cm7.codegamebds.com — separate from /fourshot.
  */
 export function boothApiBase(): string {
   const appBase = (process.env.NEXT_PUBLIC_BASE_PATH || "").replace(/\/+$/, "");

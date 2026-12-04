@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import PageBackground from "../assets/NewUI/background_0222-01.svg";
-import Wordmark from "../assets/NewUI/orange beach by talabat_upside-01.svg";
+import PageBackground from "../assets/bigscreen_bg_and_logo/bigscree_bg.png";
+import Wordmark from "../assets/bigscreen_bg_and_logo/orangebooth.svg";
 import WelcomeCard from "../assets/NewUI/welcome-01-01.svg";
 import TakePhotoButton from "../assets/NewUI/take a photo-01.svg";
 
@@ -20,7 +20,7 @@ function Instruction() {
       <div className="relative z-10 h-full">
         <img
           src={Wordmark}
-          alt="orange beach by talabat"
+          alt="The Orange Booth by talabat"
           className="absolute left-1/2 top-[8vh] h-auto w-[58vw] max-w-[640px] -translate-x-1/2"
         />
         <img

@@ -3,15 +3,19 @@ import { fileURLToPath } from "url";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const basePath = "/fourshot";
+// Subdomain root: https://cm7.codegamebds.com/
+const basePath = "";
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // Static HTML for Hostinger folder: https://codegamebds.com/fourshot/
   output: "export",
   trailingSlash: true,
-  basePath,
-  assetPrefix: basePath,
+  ...(basePath
+    ? {
+        basePath,
+        assetPrefix: basePath,
+      }
+    : {}),
   env: {
     NEXT_PUBLIC_BASE_PATH: basePath,
   },

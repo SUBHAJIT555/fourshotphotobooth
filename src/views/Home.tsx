@@ -1,8 +1,8 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import HomeBackground from "../assets/NewUI/homepagebg.png";
-import Wordmark from "../assets/NewUI/orange beach by talabat-01.svg";
+import HomeBackground from "../assets/bigscreen_bg_and_logo/bigscree_bg.png";
+import Wordmark from "../assets/bigscreen_bg_and_logo/orangebooth.svg";
 import StartButton from "../assets/NewUI/start-01.svg";
 
 function Home() {
@@ -19,14 +19,14 @@ function Home() {
       <div className="relative z-10 flex h-full flex-col items-center">
         <img
           src={Wordmark}
-          alt="orange beach by talabat"
+          alt="The Orange Booth by talabat"
           className="mt-[20vh] h-auto w-[62vw] max-w-[680px]"
         />
         <button
           type="button"
           aria-label="START"
           onClick={() => router.push("/instruction")}
-          className="mt-[calc(9vh+120px)] w-[56vw] max-w-[600px] bg-transparent active:translate-y-1"
+          className="mt-[calc(9vh+250px)] w-[56vw] max-w-[600px] bg-transparent active:translate-y-1"
         >
           <img
             src={StartButton}

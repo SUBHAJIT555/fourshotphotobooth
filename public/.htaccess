@@ -2,9 +2,9 @@ DirectoryIndex index.html
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteBase /fourshot/
+  RewriteBase /
 
-  # Short QR links: /fourshot/i/{16-hex-id} → i.php
+  # Short QR links: /i/{16-hex-id} → i.php
   RewriteRule ^i/([a-fA-F0-9]{16})/?$ i.php?id=$1 [L,QSA]
 
   RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -20,4 +20,4 @@ DirectoryIndex index.html
   RewriteRule ^ index.html [L]
 </IfModule>
 
-ErrorDocument 404 /fourshot/404.html
+ErrorDocument 404 /404.html

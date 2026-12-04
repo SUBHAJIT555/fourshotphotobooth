@@ -1,14 +1,14 @@
 /**
  * Compose four photos into the 10.2 × 15.2 cm print:
  * sharp orange frame, white mat, 2×2 photos with rounded outer corners,
- * and the orange beach by talabat signature.
+ * and The Orange Booth by talabat signature.
  */
 
-import PrintSignature from "../assets/NewUI/10.2 x 15.2cm-01.svg";
+import PrintSignature from "../assets/bigscreen_bg_and_logo/orangebooth.svg";
 
 const ORANGE = "#FF5900";
 const WHITE = "#FFFFFF";
-const SIGNATURE_RATIO = 20.89 / 252.16;
+const SIGNATURE_RATIO = 283 / 788.52;
 
 function loadImage(src: string): Promise<HTMLImageElement> {
   return new Promise((resolve, reject) => {
@@ -124,7 +124,7 @@ export async function composeFourShotCollage(
   const RADIUS = 70;
   const PHOTO_INSET = 22;
   const GAP = 10;
-  const BRAND_BAND = 108;
+  const BRAND_BAND = 140;
   const PHOTO_RADIUS = 48;
 
   const canvas = document.createElement("canvas");
@@ -164,7 +164,11 @@ export async function composeFourShotCollage(
     { x: gridX + cellW + GAP, y: gridY + cellH + GAP },
   ];
 
-  const logoW = Math.round(gridW * 0.82);
+  const logoMaxH = Math.round(BRAND_BAND * 0.72);
+  const logoW = Math.min(
+    Math.round(gridW * 0.62),
+    Math.round(logoMaxH / SIGNATURE_RATIO),
+  );
   const [images, logoImg] = await Promise.all([
     Promise.all(imageDataUrls.map(loadImage)),
     loadSignature(logoW),

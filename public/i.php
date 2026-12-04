@@ -1,8 +1,8 @@
 <?php
 /**
  * Phone page for a scanned QR code.
- * /fourshot/i/{id} shows the collage and a Save button.
- * /fourshot/i.php?id={id}&raw=1 returns the JPEG itself.
+ * /i/{id} shows the collage and a Save button.
+ * /i.php?id={id}&raw=1 returns the JPEG itself.
  */
 
 $requestUri = $_SERVER['REQUEST_URI'] ?? '';
@@ -41,14 +41,13 @@ if (!$id || !preg_match('/^[a-f0-9]{16}$/i', $id)) {
     fail(404, 'This photo link is not valid.', $raw);
 }
 
-$docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-$appDir = $docRoot . '/fourshot';
-$webBase = '/fourshot';
-if (!is_dir($appDir)) {
-    $appDir = rtrim(str_replace('\\', '/', __DIR__), '/');
-    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-    $scriptDir = rtrim($scriptDir, '/');
-    $webBase = ($scriptDir === '' || $scriptDir === '.') ? '' : $scriptDir;
+// Own link map + files only — never the /fourshot project.
+$appDir = rtrim(str_replace('\\', '/', __DIR__), '/');
+$webBase = '';
+$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+$scriptDir = rtrim($scriptDir, '/');
+if ($scriptDir !== '' && $scriptDir !== '.') {
+    $webBase = $scriptDir;
 }
 
 $linkMapFile = $appDir . '/link-map.json';

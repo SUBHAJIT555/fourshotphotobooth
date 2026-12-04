@@ -13,8 +13,8 @@ import { composeFourShotCollage } from "../utils/composeFourShotCollage";
 import { uploadImage } from "../utils/uploadImage";
 import TalabatIcon from "../assets/logo/talabat-icon.svg";
 import TalabatLogo from "../assets/logo/remix-logo.svg";
-import PageBackground from "../assets/NewUI/background_0222-01.svg";
-import Wordmark from "../assets/NewUI/orange beach by talabat_upside-01.svg";
+import PageBackground from "../assets/bigscreen_bg_and_logo/bigscree_bg.png";
+import Wordmark from "../assets/bigscreen_bg_and_logo/orangebooth.svg";
 import QrButton from "../assets/NewUI/qr-01.svg";
 import HomeButton from "../assets/NewUI/home-01.svg";
 
@@ -415,11 +415,11 @@ function Preview() {
 
       <img
         src={Wordmark}
-        alt="orange beach by talabat"
+        alt="The Orange Booth by talabat"
         className="absolute left-1/2 top-[7vh] z-10 h-auto w-[58vw] max-w-[640px] -translate-x-1/2"
       />
 
-      <div className="absolute left-1/2 top-[16vh] z-10 flex h-[62vh] w-[78vw] -translate-x-1/2 items-center justify-center">
+      <div className="absolute left-1/2 top-[calc(16vh+16px)] z-10 flex h-[62vh] w-[78vw] -translate-x-1/2 items-center justify-center">
         {finalUrl && (
           <img
             src={finalUrl}

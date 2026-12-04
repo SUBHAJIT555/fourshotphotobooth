@@ -1,7 +1,7 @@
 <?php
 /**
  * Image Upload Endpoint
- * Accepts base64 image data and saves it to public_html/fourshot/uploads/
+ * Accepts base64 image data and saves it under this app's uploads/ folder
  * Returns a short URL for QR code generation
  */
 
@@ -128,22 +128,17 @@ $ext = 'jpg';
 
 
 // ---------- SAVE IMAGE TO DISK ----------
-// Hostinger: the site is public_html/fourshot, so files must land there
-// even when this script is executed from another folder.
+// Keep this project's uploads separate from /fourshot.
+// Always store beside these PHP files (cm7 subdomain root).
 
 $year = date('Y');
 $month = date('m');
-$webBase = '/fourshot';
+$webBase = '';
 $relativeDir = "/uploads/{$year}/{$month}";
-$docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-$appDir = $docRoot . $webBase;
-if (!is_dir($appDir)) {
-    $appDir = rtrim(str_replace('\\', '/', __DIR__), '/');
-    $scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
-    $scriptDir = rtrim($scriptDir, '/');
-    if ($scriptDir === '.' || $scriptDir === '\\') {
-        $scriptDir = '';
-    }
+$appDir = rtrim(str_replace('\\', '/', __DIR__), '/');
+$scriptDir = str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? ''));
+$scriptDir = rtrim($scriptDir, '/');
+if ($scriptDir !== '' && $scriptDir !== '.' && $scriptDir !== '\\') {
     $webBase = $scriptDir;
 }
 $uploadDir = $appDir . $relativeDir . '/';
@@ -169,7 +164,7 @@ if (file_put_contents($filePath, $decoded) === false) {
 @chmod($filePath, 0644);
 
 
-// ---------- GENERATE URLS (public_html/fourshot/...) ----------
+// ---------- GENERATE URLS ----------
 $https = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
     || (isset($_SERVER['SERVER_PORT']) && (string) $_SERVER['SERVER_PORT'] === '443')
     || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https');
