@@ -419,7 +419,7 @@ function Preview() {
         className="absolute left-1/2 top-[7vh] z-10 h-auto w-[58vw] max-w-[640px] -translate-x-1/2"
       />
 
-      <div className="absolute left-1/2 top-[calc(16vh+16px)] z-10 flex h-[62vh] w-[78vw] -translate-x-1/2 items-center justify-center">
+      <div className="absolute left-1/2 top-[calc(19vh+16px)] z-10 flex h-[57vh] w-[72vw] -translate-x-1/2 items-center justify-center">
         {finalUrl && (
           <img
             src={finalUrl}
